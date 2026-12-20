@@ -35,7 +35,7 @@ from pathlib import Path
 
 import pytest
 
-LIB = Path(__file__).resolve().parent.parent
+LIB = Path(__file__).resolve().parents[1] / "lib"
 MECH = LIB / "wrap_up_mechanics.py"
 ARCHIVE = LIB / "session_archive.py"
 TODAY = date.today().isoformat()

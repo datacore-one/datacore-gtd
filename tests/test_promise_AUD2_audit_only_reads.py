@@ -20,13 +20,21 @@ a findings file somewhere else.
 """
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+_ROOT = Path(os.environ.get("DATACORE_ROOT") or Path(__file__).resolve().parents[4])
+_DEV_TESTS = str(_ROOT / ".datacore" / "modules" / "dev" / "tests")
+if _DEV_TESTS in sys.path:
+    sys.path.remove(_DEV_TESTS)
+sys.path.insert(0, _DEV_TESTS)
+for _p in (_ROOT / ".datacore" / "lib" / "tests", Path(__file__).resolve().parent):
+    if str(_p) not in sys.path:
+        sys.path.append(str(_p))
 from _audit_contract import NIGHTLY, ROOT  # noqa: E402
 
 import tool_policy  # noqa: E402
