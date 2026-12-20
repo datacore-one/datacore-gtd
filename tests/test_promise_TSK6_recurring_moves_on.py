@@ -13,6 +13,7 @@ when transition() raises.
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -20,8 +21,8 @@ from pathlib import Path
 
 import pytest
 
-LIB = Path(__file__).resolve().parent.parent
-ROOT = LIB.parent.parent
+LIB = Path(__file__).resolve().parents[1] / "lib"
+ROOT = Path(os.environ.get("DATACORE_ROOT") or Path(__file__).resolve().parents[4])
 APP = ROOT / "2-datacore" / "2-projects" / "datacore-app" / "daemon"
 sys.path.insert(0, str(LIB))
 

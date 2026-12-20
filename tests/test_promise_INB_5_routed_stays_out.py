@@ -17,7 +17,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-LIB = Path(__file__).resolve().parents[1]
+LIB = Path(__file__).resolve().parents[1] / "lib"
 TOOL = LIB / "inbox_dedup.py"
 
 ROUTED = "Book the dentist appointment for October"

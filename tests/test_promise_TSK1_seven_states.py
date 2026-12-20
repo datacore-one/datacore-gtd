@@ -11,14 +11,15 @@ task into BLOCKED. Each must be flagged / refused, and the file left as it was.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
 
-LIB = Path(__file__).resolve().parent.parent
-ROOT = LIB.parent.parent
+LIB = Path(__file__).resolve().parents[1] / "lib"
+ROOT = Path(os.environ.get("DATACORE_ROOT") or Path(__file__).resolve().parents[4])
 sys.path.insert(0, str(LIB))
 
 import org_state_lint  # noqa: E402

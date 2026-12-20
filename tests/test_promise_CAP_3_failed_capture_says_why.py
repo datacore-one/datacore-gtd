@@ -30,8 +30,9 @@ from pathlib import Path
 
 import pytest
 
-LIB = Path(__file__).resolve().parents[1]
-HOST = LIB.parent / "modules" / "tab-capture" / "lib" / "host.py"
+LIB = Path(__file__).resolve().parents[1] / "lib"
+ROOT = Path(os.environ.get("DATACORE_ROOT") or Path(__file__).resolve().parents[4])
+HOST = ROOT / ".datacore" / "modules" / "tab-capture" / "lib" / "host.py"
 
 INBOX = "#+TITLE: Inbox\n\n* Inbox\n"
 

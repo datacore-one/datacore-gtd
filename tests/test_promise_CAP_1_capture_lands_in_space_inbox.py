@@ -25,13 +25,14 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import re
 import subprocess
 import sys
 from pathlib import Path
 
-LIB = Path(__file__).resolve().parents[1]
-ROOT = LIB.parents[1]
+LIB = Path(__file__).resolve().parents[1] / "lib"
+ROOT = Path(os.environ.get("DATACORE_ROOT") or Path(__file__).resolve().parents[4])
 ADAPTER = LIB / "org_workspace_adapter.py"
 HOST = ROOT / ".datacore" / "modules" / "tab-capture" / "lib" / "host.py"
 GH_TASKS = ROOT / ".datacore" / "modules" / "github" / "lib" / "task_creator.py"

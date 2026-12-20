@@ -1,10 +1,15 @@
 """Restored promise evaluated through the current ledger and real disk/process boundaries."""
 
 import json
+import os
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+_ROOT = Path(os.environ.get("DATACORE_ROOT") or Path(__file__).resolve().parents[4])
+MOD_LIB = Path(__file__).resolve().parents[1] / "lib"
+for _p in (Path(__file__).resolve().parent, _ROOT / ".datacore" / "lib" / "tests"):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 from _promise_live import Install, LIB
 
 
@@ -49,7 +54,7 @@ def test_org_adapter_edit_is_recorded_before_regenerating_the_list(tmp_path):
     s = i.repo()
     tid = i.add(s)
     i.py("import sys; from pathlib import Path; from ledger_project_org import project_space; project_space(Path(sys.argv[1]))", s)
-    result = i.process([sys.executable, LIB / "org_workspace_adapter.py", "update",
+    result = i.process([sys.executable, MOD_LIB / "org_workspace_adapter.py", "update",
                         "--file", s / "org/next_actions.org", "--id", tid,
                         "--heading", "Edited through Org adapter", '--state', 'WAITING', '--scheduled', '2099-01-01'])
     assert not json.loads(result.stdout).get('error'), result.stdout

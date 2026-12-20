@@ -20,13 +20,17 @@ Seeded failure: a settings file whose UserPromptSubmit hooks are only session_fi
 session_time_guardian / command_suggest -> no recall (that is the shipped state today).
 """
 import json
+import os
 import re
 import sys
 from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+_ROOT = Path(os.environ.get("DATACORE_ROOT") or Path(__file__).resolve().parents[4])
+for _p in (Path(__file__).resolve().parent, _ROOT / ".datacore" / "modules" / "dev" / "tests"):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 import _fresh_install as F  # noqa: E402
 
 CLI_DIST = F.REAL / "3-fds" / "2-projects" / "datacore-cli" / "dist" / "index.js"

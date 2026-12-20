@@ -1,10 +1,15 @@
 """Restored promise evaluated through the current ledger and real disk/process boundaries."""
 
 import json
+import os
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+_ROOT = Path(os.environ.get("DATACORE_ROOT") or Path(__file__).resolve().parents[4])
+MOD_LIB = Path(__file__).resolve().parents[1] / "lib"
+for _p in (Path(__file__).resolve().parent, _ROOT / ".datacore" / "lib" / "tests"):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 from _promise_live import Install, LIB, ROOT
 import re
 import subprocess
@@ -32,6 +37,7 @@ def test_tasks_notes_and_history_remain_in_own_repository(tmp_path):
 
 def test_public_org_boundary_rejects_cross_space_and_loose_sources(tmp_path):
     i = Install(tmp_path)
+    i.env["PYTHONPATH"] = str(MOD_LIB) + ":" + i.env.get("PYTHONPATH", "")
     a, b = i.repo('1-one'), i.repo('2-two')
     alias = a / 'org/borrowed.org'
     alias.symlink_to(b / 'org/inbox.org')
@@ -57,7 +63,7 @@ def test_same_heading_org_admissions_remain_in_their_explicit_space(tmp_path):
     ids = []
     for space in spaces:
         i.py('from pathlib import Path; import sys; from ledger_project_org import project_space; project_space(Path(sys.argv[1]))', space)
-        result = i.process([sys.executable, LIB / 'org_workspace_adapter.py', 'add', '--file', space / 'org/next_actions.org',
+        result = i.process([sys.executable, MOD_LIB / 'org_workspace_adapter.py', 'add', '--file', space / 'org/next_actions.org',
                             '--allow-any-file', '--heading', 'Same admitted heading', '--state', 'NEXT'])
         ids.append(json.loads(result.stdout)['id'])
     assert ids[0] != ids[1]

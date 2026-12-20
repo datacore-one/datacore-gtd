@@ -18,14 +18,16 @@ digest compares equal) -- the foreign capture is then silently overwritten.
 from __future__ import annotations
 
 import importlib.util
+import os
 import sys
 from pathlib import Path
 
 import pytest
 
-LIB = Path(__file__).resolve().parents[1]
+LIB = Path(__file__).resolve().parents[1] / "lib"
+ROOT = Path(os.environ.get("DATACORE_ROOT") or Path(__file__).resolve().parents[4])
 sys.path.insert(0, str(LIB))
-HOST = LIB.parent / "modules" / "tab-capture" / "lib" / "host.py"
+HOST = ROOT / ".datacore" / "modules" / "tab-capture" / "lib" / "host.py"
 INBOX = "#+TITLE: Inbox\n\n* Inbox\n** TODO Earlier capture\n"
 
 

@@ -22,7 +22,7 @@ from pathlib import Path
 
 import pytest
 
-LIB = Path(__file__).resolve().parent.parent
+LIB = Path(__file__).resolve().parents[1] / "lib"
 ADAPTER = LIB / "org_workspace_adapter.py"
 HEADER = "#+SEQ_TODO: TODO(t) NEXT(n) WAITING(w@) REVIEW(r!) | DONE(d!) DEFERRED(f@) CANCELLED(c@)\n"
 

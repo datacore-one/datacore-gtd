@@ -27,7 +27,7 @@ from pathlib import Path
 import pytest
 
 TESTS = Path(__file__).resolve().parent
-ROOT = TESTS.parents[2]
+ROOT = Path(os.environ.get("DATACORE_ROOT") or Path(__file__).resolve().parents[4])
 SETTINGS = ROOT / ".claude" / "settings.json"
 
 
