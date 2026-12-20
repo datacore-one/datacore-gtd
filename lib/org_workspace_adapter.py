@@ -27,8 +27,9 @@ from __future__ import annotations
 import sys as _dc_sys; from pathlib import Path as _dc_Path
 for _dc_p in _dc_Path(__file__).resolve().parents:
     if (_dc_p / '.datacore' / 'lib').is_dir():
-        _dc_lib = str(_dc_p / '.datacore' / 'lib')
-        if _dc_lib not in _dc_sys.path: _dc_sys.path.append(_dc_lib)
+        for _dc_extra in (_dc_p / '.datacore' / 'lib', _dc_p / '.datacore' / 'modules' / 'datacortex' / 'lib'):
+            if _dc_extra.is_dir() and str(_dc_extra) not in _dc_sys.path:
+                _dc_sys.path.append(str(_dc_extra))
         break
 import os as _os
 
