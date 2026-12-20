@@ -26,7 +26,7 @@ import pytest
 
 import session_archive as sa
 import wrap_up_report as wr
-from tests.test_wrap_up_report import MECH, narrative
+from test_wrap_up_report import MECH, narrative
 
 
 @pytest.fixture(autouse=True)

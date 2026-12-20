@@ -1,7 +1,7 @@
 """inbox.org is a collection point: open entries under Inbox, closed ones out (2026-09-05)."""
 import importlib.util, pathlib, re
 
-LIB = pathlib.Path(__file__).resolve().parents[1]
+LIB = pathlib.Path(__file__).resolve().parents[1] / "lib"
 spec = importlib.util.spec_from_file_location("inbox_cleanup", LIB / "inbox_cleanup.py")
 M = importlib.util.module_from_spec(spec); spec.loader.exec_module(M)
 
