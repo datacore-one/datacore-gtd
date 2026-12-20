@@ -6,3 +6,5 @@ CLAUDE.local.md
 # decisions/goals/outbox/research, which already track theirs.
 tools/*.js.map
 node_modules/
+__pycache__/
+*.py[cod]
