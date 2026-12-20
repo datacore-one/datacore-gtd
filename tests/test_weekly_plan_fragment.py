@@ -12,7 +12,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 spec = importlib.util.spec_from_file_location(
-    "wpf", Path(__file__).resolve().parents[1] / "weekly_plan_fragment.py")
+    "wpf", (Path(__file__).resolve().parents[1] / "lib") / "weekly_plan_fragment.py")
 wpf = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(wpf)
 

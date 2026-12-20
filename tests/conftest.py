@@ -9,4 +9,6 @@ for _p in Path(__file__).resolve().parents:
         _cl = str(_p / '.datacore' / 'lib')
         if _cl not in sys.path:
             sys.path.append(_cl)
+        sys.path.append(str(Path(_cl) / "tests"))
+        sys.path.append(str(Path(_cl) / "hooks"))
         break

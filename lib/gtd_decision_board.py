@@ -57,7 +57,7 @@ from org_workspace_adapter import _load_ws, _node_to_dict  # noqa: E402
 from org_transaction import serialized, watch_file, write_org_text, digest  # noqa: E402
 from file_utils import atomic_write_json, atomic_write_text, file_lock  # noqa: E402
 
-ASSETS = HERE / "decision_board"
+ASSETS = HERE.parents[2] / "lib" / "decision_board"
 MAX_DOCUMENT = 8 * 1024 * 1024
 OPEN = ("TODO", "NEXT", "WAITING", "REVIEW")
 PRIVATE_TAGS = {"health", "medical", "family", "finance", "personal-finance", "private"}
