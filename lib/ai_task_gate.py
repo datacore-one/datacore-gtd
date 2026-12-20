@@ -41,8 +41,8 @@ from __future__ import annotations
 import sys as _dc_sys; from pathlib import Path as _dc_Path
 for _dc_p in _dc_Path(__file__).resolve().parents:
     if (_dc_p / '.datacore' / 'lib').is_dir():
-        _dc_lib = str(_dc_p / '.datacore' / 'lib')
-        if _dc_lib not in _dc_sys.path: _dc_sys.path.append(_dc_lib)
+        for _dc_d in [_dc_p / '.datacore' / 'lib', *sorted((_dc_p / '.datacore' / 'modules').glob('*/lib'))]:
+            if _dc_d.is_dir() and str(_dc_d) not in _dc_sys.path: _dc_sys.path.append(str(_dc_d))
         break
 
 import sys
@@ -62,7 +62,10 @@ DONE_KEYS = ("DONE_WHEN", "ACCEPTANCE_CRITERIA")
 # 6-meridian have none, and demanding an epic link there is a complaint about a
 # file that does not exist — the same scoping error agent_readiness made.
 # The executor computes the same set, from the same function, for its data dir.
-REPO = Path(__file__).resolve().parents[2]
+REPO = next(
+    (p for p in Path(__file__).resolve().parents if (p / ".datacore" / "lib").is_dir()),
+    Path(__file__).resolve().parents[2],
+)
 from delegation_requirements import execution_gaps, human_only_reason, roadmap_spaces, space_of  # noqa: E402
 
 HAS_ROADMAP = roadmap_spaces(REPO)
