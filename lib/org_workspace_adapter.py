@@ -346,7 +346,7 @@ def _actor_is_agent(requested_by=None):
         # only ever ADDS a review.
         path = None
         if not Path(actor_identity.PRINCIPALS).exists():
-            beside = Path(__file__).resolve().parents[1] / "registry" / "principals.yaml"
+            beside = next((p / ".datacore" for p in Path(__file__).resolve().parents if (p / ".datacore" / "lib").is_dir()), Path(__file__).resolve().parents[1]) / "registry" / "principals.yaml"
             path = beside if beside.exists() else None
         _name, entry = principal_of(actor, path)
         if (entry or {}).get("kind") != "agent":

@@ -42,8 +42,8 @@ try:
 except ImportError:
     sys.exit("pyyaml required")
 
-REPO = Path(__file__).resolve().parents[2]
-ADAPTER = REPO / ".datacore/lib/org_workspace_adapter.py"
+REPO = next((p for p in Path(__file__).resolve().parents if (p / ".datacore" / "lib").is_dir()), Path(__file__).resolve().parents[2])
+ADAPTER = Path(__file__).resolve().parent / "org_workspace_adapter.py"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from spaces import _implied_name, space_for  # noqa: E402
 

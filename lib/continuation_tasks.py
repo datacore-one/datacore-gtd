@@ -60,7 +60,7 @@ def from_inbox(space: Path, known: set[str]) -> list[dict]:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("term", nargs="?", default="", help="match in title or BOOTSTRAP")
-    ap.add_argument("--root", default=str(Path(__file__).resolve().parents[2]))
+    ap.add_argument("--root", default=str(next((p for p in Path(__file__).resolve().parents if (p / ".datacore" / "lib").is_dir()), Path(__file__).resolve().parents[2])))
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
     spaces = sorted(p for p in Path(a.root).glob("[0-9]*-*") if p.is_dir())

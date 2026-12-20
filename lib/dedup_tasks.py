@@ -94,7 +94,7 @@ from org_transaction import serialized
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--apply", action="store_true")
-    ap.add_argument("--root", type=pathlib.Path, default=pathlib.Path(__file__).resolve().parents[2])
+    ap.add_argument("--root", type=pathlib.Path, default=next((p for p in pathlib.Path(__file__).resolve().parents if (p / ".datacore" / "lib").is_dir()), pathlib.Path(__file__).resolve().parents[2]))
     args = ap.parse_args()
 
     removed = kept = 0
