@@ -168,6 +168,22 @@ def personal_journal() -> Path:
     notes = DATACORE_ROOT / "0-personal" / "notes" / "journals"
     return (notes if notes.is_dir() else DATACORE_ROOT / "0-personal" / "journal") / f"{today}.md"
 
+
+def _module_script(module: str, script: str) -> Path | None:
+    """Resolve a script owned by another Datacore module after v3 modularization.
+
+    Checks `.datacore/modules/<module>/lib/<script>` first, then falls back to
+    this module's own `LIB/<script>` and legacy `.datacore/lib/<script>`.
+    """
+    for candidate in (
+        DATACORE_ROOT / ".datacore" / "modules" / module / "lib" / script,
+        LIB / script,
+        DATACORE_ROOT / ".datacore" / "lib" / script,
+    ):
+        if candidate.is_file():
+            return candidate
+    return None
+
 # Dev servers Claude starts for preview and never cleans up.
 DEV_SERVER_RE = re.compile(
     r"\bvite\b|\bbun run (dev|server)\b|\bnext dev\b|\bnpm run dev\b"
@@ -393,13 +409,21 @@ def cmd_preflight(dry_run: bool) -> dict:
     procs = scan_processes()
     killed = kill_processes(procs.get("kill", []), dry_run)
 
-    # --data-dir: the archival script defaults to ~/Data, not this install.
-    rc, arch_out, arch_err = _run(
-        [sys.executable, str(LIB / "nightshift_archival.py"), "--all-spaces",
-         "--data-dir", str(DATACORE_ROOT)] + (["--dry-run"] if dry_run else []), timeout=180)
-    archival = {"ok": rc == 0, "output": (arch_out or arch_err)[-600:]}
-    if rc == 127:
-        archival["note"] = "nightshift_archival.py missing — reported, not skipped"
+    arch_script = _module_script("nightshift", "nightshift_archival.py")
+    if arch_script is None:
+        archival = {
+            "ok": False,
+            "output": "nightshift_archival.py not found in modules/nightshift/lib, gtd/lib, or .datacore/lib",
+            "note": "nightshift_archival.py missing — reported, not skipped",
+        }
+    else:
+        # --data-dir: the archival script defaults to ~/Data, not this install.
+        rc, arch_out, arch_err = _run(
+            [sys.executable, str(arch_script), "--all-spaces",
+             "--data-dir", str(DATACORE_ROOT)] + (["--dry-run"] if dry_run else []), timeout=180)
+        archival = {"ok": rc == 0, "output": (arch_out or arch_err)[-600:]}
+        if rc == 127:
+            archival["note"] = "nightshift_archival.py missing — reported, not skipped"
 
     rc, sess_out, sess_err = _run(
         [sys.executable, str(LIB / "session_archive.py"), "--json"], timeout=300)
@@ -886,11 +910,18 @@ def cmd_finalize(dry_run: bool, scope: str = "session",
                                 "ok": state not in gitsync.FAILURE_STATES})
         out = {"scope": "all", "pushes": results}
 
-    # Index the journal to the knowledge DB (old §11). Path was wrong in the
-    # spec for an unknown length of time — `~/.datacore/lib/` does not exist.
-    rc, jo, je = _run([sys.executable, str(LIB / "journal_parser.py"),
-                       "--sync", "--space", "personal"], timeout=180)
-    out["journal_index"] = {"ok": rc == 0, "output": (jo or je)[-400:]}
+    # Index the journal to the knowledge DB (old §11).
+    parser_script = _module_script("datacortex", "journal_parser.py")
+    if parser_script is None:
+        out["journal_index"] = {
+            "ok": False,
+            "output": "journal_parser.py not found in modules/datacortex/lib, gtd/lib, or .datacore/lib",
+            "note": "journal_parser.py missing — reported, not skipped",
+        }
+    else:
+        rc, jo, je = _run([sys.executable, str(parser_script),
+                           "--sync", "--space", "personal"], timeout=180)
+        out["journal_index"] = {"ok": rc == 0, "output": (jo or je)[-400:]}
 
     out["step"] = "finalize"
     out["repos_after"] = repo_status()
