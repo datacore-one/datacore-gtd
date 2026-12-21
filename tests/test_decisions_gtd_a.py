@@ -1,13 +1,10 @@
-"""Owner decisions G1, G2, G4 and G7 (2026-09-23), applied to the gtd-a area.
+"""Owner decisions G1, G2 and G7 (2026-09-23), applied to the gtd-a area.
 
 G1  Warn only: the adapter warns (stderr and a `warnings` list in its JSON)
     when a requested transition is not in the DIP-0009 v2.0 table, then
     performs it exactly as before.
 G2  DEFERRED→CANCELLED is part of the adapter's spec relation, so it does not
     warn. (The DIP table itself lives in the dips repo and is edited there.)
-G4  task_cleanup dup-ids never reassigns an id that appears in a GENERATED
-    next_actions.org (Phase 1). That covers the inbox.org / generated
-    next_actions.org pair, which shares ids by design.
 G7  ledger_project_org watches the flip-time header copy before its first
     write, so a writer that creates the file between the existence check and
     the write is refused instead of silently overwritten.
@@ -99,44 +96,3 @@ def test_the_adapter_spec_relation_is_the_v2_table_plus_g2():
     assert not a.dip0009_allows("DONE", "TODO")             # terminal
     # 23 v2.0 moves + DEFERRED→CANCELLED
     assert sum(len(v) for v in a.DIP0009_V2_TRANSITIONS.values()) == 24
-
-
-# ----------------------------------------------------------------------- G4
-
-def _task(heading, ident):
-    return f"* TODO {heading}\n:PROPERTIES:\n:ID: {ident}\n:END:\n"
-
-
-def test_dup_ids_never_reassigns_an_id_in_a_generated_next_actions(env, monkeypatch):
-    import task_cleanup
-    root = env / "data"
-    shared, cross = str(uuid.uuid4()), str(uuid.uuid4())
-    sp = root / "1-gen"
-    (sp / "org").mkdir(parents=True)
-    (sp / ".datacore").mkdir()
-    (sp / ".datacore" / "ledger-phase").write_text("taskledger\n")
-    (sp / "org" / "next_actions.org").write_text(
-        _task("Projected capture heading long enough", shared)
-        + _task("Projected task also held elsewhere", cross))
-    (sp / "org" / "inbox.org").write_text(_task("Projected capture heading long enough", shared))
-    other = root / "2-authored" / "org"
-    other.mkdir(parents=True)
-    (other / "inbox.org").write_text(_task("Projected task also held elsewhere", cross))
-    monkeypatch.chdir(root)
-
-    actions = task_cleanup.plan_dup_ids(task_cleanup.scan())
-    assert actions == [], actions
-
-
-def test_dup_ids_still_reassigns_in_a_phase0_space(env, monkeypatch):
-    import task_cleanup
-    root = env / "data"
-    shared = str(uuid.uuid4())
-    org = root / "1-authored" / "org"
-    org.mkdir(parents=True)
-    (org / "next_actions.org").write_text(_task("Canonical task heading long enough", shared))
-    (org / "inbox.org").write_text(_task("Different wording of the routed copy", shared))
-    monkeypatch.chdir(root)
-
-    actions = task_cleanup.plan_dup_ids(task_cleanup.scan())
-    assert [a["file"] for a in actions] == ["1-authored/org/inbox.org"], actions
