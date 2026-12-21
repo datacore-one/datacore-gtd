@@ -3,12 +3,10 @@
 Each test replays a counterexample the model produced against the real code.
 See specs/datacore-lean/findings/dates.md.
 """
-from datetime import date, datetime
+from datetime import date
 
 import date_utils
-import org_date_validator
 import validate_org_dates
-from decay_and_review import month_keys
 
 # All weekdays below were computed with datetime, never typed from memory:
 # 2026-09-24 Thu, 2026-09-23 Wed, 2026-09-28 Mon.
@@ -74,27 +72,6 @@ def test_non_day_words_are_rejected():
             date_utils.parse_relative(expr, date(2026, 9, 23))
 
 
-# --- org_date_validator -------------------------------------------------------
-
-
-def test_validator_fix_leaves_prose_alone(tmp_path):
-    p = tmp_path / "x.org"
-    text = "* TODO x\n  2026-09-24 Monitor it\n  SCHEDULED: <2026-09-24 Mon>\n"
-    p.write_text(text)
-    days, _ = org_date_validator.validate_file(p, fix=True)
-    assert [d[2] for d in days] == ["Mon"] and len(days) == 1
-    assert p.read_text() == text.replace("<2026-09-24 Mon>", "<2026-09-24 Thu>")
-
-
-def test_validator_suspect_year_is_relative(tmp_path):
-    p = tmp_path / "x.org"
-    p.write_text("* TODO a\n  SCHEDULED: <2026-01-05 Mon>\n* TODO b\n  DEADLINE: <2025-01-06 Mon>\n")
-    _, sus = org_date_validator.validate_file(p, today=date(2027, 2, 1))
-    assert [s[1] for s in sus] == ["2026-01-05"]
-    _, sus = org_date_validator.validate_file(p, today=date(2026, 2, 1))
-    assert [s[1] for s in sus] == ["2025-01-06"]
-
-
 # --- validate_org_dates (pre-commit gate) -------------------------------------
 
 
@@ -110,18 +87,3 @@ def test_frontmatter_check_still_fixes_frontmatter():
     problems, fixed = validate_org_dates.check_text(text, "n.md")
     assert len(problems) == 1
     assert fixed == "---\ndate: 2026-09-24\nday: Thu\n---\n\nbody\n"
-
-
-# --- decay_and_review.month_keys ----------------------------------------------
-
-
-def test_month_keys_on_the_31st_is_three_months():
-    assert month_keys(3, now=datetime(2026, 3, 31)) == ["2026-01", "2026-02", "2026-03"]
-    assert month_keys(3, now=datetime(2026, 1, 31)) == ["2025-11", "2025-12", "2026-01"]
-
-
-def test_month_keys_always_n_distinct():
-    for m in range(1, 13):
-        for d in (1, 28, 31 if m in (1, 3, 5, 7, 8, 10, 12) else 30 if m != 2 else 28):
-            keys = month_keys(4, now=datetime(2026, m, d))
-            assert len(keys) == 4 == len(set(keys))

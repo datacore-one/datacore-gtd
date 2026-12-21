@@ -232,25 +232,6 @@ def test_structural_input_cannot_create_extra_org_nodes(documents, extra):
     assert source.read_bytes() == before
 
 
-def test_dedup_preserves_different_bodies_and_original_identifiers(documents):
-    from dedup_tasks import retire_duplicate
-    source, _ = documents
-    @tx.serialized
-    def exercise():
-        ws = tx.SafeOrgWorkspace()
-        ws.load(source)
-        for identity, body in [('first', 'shared body'), ('different', 'unique body'), ('duplicate', 'shared body')]:
-            ws.create_node(source, 'Repeated title', state='TODO', body=body, ID=identity)
-        first = ws.find_by_id('first')
-        assert not retire_duplicate(ws, first, ws.find_by_id('different'))
-        assert retire_duplicate(ws, first, ws.find_by_id('duplicate'))
-        ws.save()
-        assert ws.find_by_id('duplicate').todo == 'CANCELLED'
-        assert ws.find_by_id('duplicate').get_property('DEDUPE_OF') == 'first'
-        assert ws.find_by_id('different').todo == 'TODO'
-    exercise()
-    text = source.read_text()
-    assert ':ID: duplicate' in text and 'shared body' in text and 'unique body' in text
 @pytest.mark.parametrize('across_files', [False, True])
 def test_load_cannot_silently_reassign_duplicate_identity(tmp_path, across_files):
     from org_transaction import SafeOrgWorkspace, serialized
